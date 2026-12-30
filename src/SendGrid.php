@@ -31,13 +31,12 @@ trait SendGrid
      */
     private function mailDriver()
     {
-        if (!empty($this->mailer)) {
+        // A mailer chosen per message (e.g. Mail::mailer('sendgrid')) wins over the default mailer.
+        if (($this instanceof Mailable || $this instanceof MailMessage) && is_string($this->mailer) && $this->mailer !== '') {
             return $this->mailer;
         }
-        if (function_exists('config')) {
-            return config('mail.default', config('mail.driver'));
-        }
-        return env('MAIL_MAILER', env('MAIL_DRIVER'));
+
+        return function_exists('config') ? config('mail.default', config('mail.driver')) : env('MAIL_MAILER', env('MAIL_DRIVER'));
     }
 
     /**
