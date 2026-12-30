@@ -1,15 +1,14 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: ichikawashingo
- * Date: 2019/02/24
- * Time: 11:21
- */
 
+declare(strict_types=1);
 
-class SendGridTest extends \PHPUnit\Framework\TestCase
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Sichikawa\LaravelSendgridDriver\SendGrid;
+
+class SendGridTest extends TestCase
 {
-    use \Sichikawa\LaravelSendgridDriver\SendGrid;
+    use SendGrid;
 
     const PARAMS = [
         'personalizations' => [
@@ -21,43 +20,49 @@ class SendGridTest extends \PHPUnit\Framework\TestCase
             ],
         ],
     ];
+
     const STR_PARAMS = '{"personalizations":[{"to":{"email":"foo@sink.sendgrid.net","name":"foo"}}]}';
 
-    public function providerTestSgEncode()
+    /**
+     * @return array<string, array{array<string, mixed>|string, string}>
+     */
+    public static function providerTestSgEncode(): array
     {
         return [
-            [self::PARAMS, self::STR_PARAMS],
-            [self::STR_PARAMS, self::STR_PARAMS],
+            'array' => [self::PARAMS, self::STR_PARAMS],
+            'string' => [self::STR_PARAMS, self::STR_PARAMS],
         ];
     }
 
     /**
-     * @param $params
-     * @param $expected
-     * @dataProvider providerTestSgEncode
+     * @param  array<string, mixed>|string  $params
      */
-    public function testSgEncode($params, $expected)
+    #[DataProvider('providerTestSgEncode')]
+    public function testSgEncode(array|string $params, string $expected): void
     {
         $result = self::sgEncode($params);
-        $this->assertSame($expected, $result);
+        self::assertSame($expected, $result);
     }
 
-    public function providerTestSgDecode()
+    /**
+     * @return array<string, array{string|array<string, mixed>, array<string, mixed>}>
+     */
+    public static function providerTestSgDecode(): array
     {
         return [
-            [self::STR_PARAMS, self::PARAMS],
-            [self::PARAMS, self::PARAMS],
+            'string' => [self::STR_PARAMS, self::PARAMS],
+            'array' => [self::PARAMS, self::PARAMS],
         ];
     }
 
     /**
-     * @param $str
-     * @param $expected
-     * @dataProvider providerTestSgDecode
+     * @param  string|array<string, mixed>  $str
+     * @param  array<string, mixed>  $expected
      */
-    public function testSgDecode($str, $expected)
+    #[DataProvider('providerTestSgDecode')]
+    public function testSgDecode(string|array $str, array $expected): void
     {
         $result = self::sgDecode($str);
-        $this->assertSame($expected, $result);
+        self::assertSame($expected, $result);
     }
 }
